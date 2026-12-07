@@ -25,3 +25,6 @@ def dtraceInstallMakeOptions = [
   '-DWITHOUT_LIB32',
   '-DWITHOUT_ZFS_TESTS',
 ]
+
+@groovy.transform.Field
+def artifactServer = "http://ftpartifacts"

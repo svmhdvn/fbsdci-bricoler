@@ -29,7 +29,7 @@ def call(Map opts = [:], String target, String targetArch) {
 rm -rf ${objRoot}
 mkdir -p ${objRoot}
 
-ftp -o - ftp://ftpuser@ftpartifacts/${SRC_COMMIT_HASH}/${objTarball} | zstd -d | tar -C ${objRoot} -xf -
+fetch -o - ${artifactServer}/snapshot/${SRC_COMMIT_HASH}/${objTarball} | zstd -d | tar -C ${objRoot} -xf -
 
 bricoler --workdir ${WORKSPACE}/bricoler ${opts.task} \
   --freebsd-src-git-checkout/url=/usr/src \
