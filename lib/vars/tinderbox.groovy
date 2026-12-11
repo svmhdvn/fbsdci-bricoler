@@ -33,5 +33,4 @@ bricoler freebsd-src-build \
   def tarballsToCopy = opts.targetTuples.collect { "${WORKSPACE}/obj.${it[0]}.${it[1]}.tar.zst" }.join(',')
   ftpPublisher publishers: [[ configName: 'ftpartifacts', transfers: [[sourceFiles: "${tarballsToCopy},_.*", remoteDirectory: "snapshot/${commitHash}"]] ]]
   sh 'rm -f _.*'
-"""
 }
