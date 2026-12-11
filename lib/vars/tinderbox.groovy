@@ -30,7 +30,7 @@ bricoler freebsd-src-build \
 
   def objdirs = opts.targetTuples.collect { "${it[0]}.${it[1]}" }.join(' ')
   sh "echo ${objdirs} | xargs -n1 -I% tar --zstd --options zstd:threads=0 -C /usr/obj/usr/src/% -cf obj.%.tar.zst ."
-  def tarballsToCopy = opts.targetTuples.collect { "${WORKSPACE}/obj.${it[0]}.${it[1]}.tar.zst" }.join(',')
+  def tarballsToCopy = opts.targetTuples.collect { "obj.${it[0]}.${it[1]}.tar.zst" }.join(',')
   ftpPublisher publishers: [[ configName: 'ftpartifacts', transfers: [[sourceFiles: "${tarballsToCopy},_.*", remoteDirectory: "snapshot/${commitHash}"]] ]]
   sh 'rm -f _.*'
 }
