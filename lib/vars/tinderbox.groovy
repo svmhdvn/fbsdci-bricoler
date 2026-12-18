@@ -11,9 +11,9 @@ def call(Map opts = [:], String commitHash) {
 
   sh """
 bricoler freebsd-src-build \
-  --freebsd-src-git-checkout/url=/usr/src \
+  --freebsd-src-git-checkout/url=${HOME}/f/src \
   --freebsd-src-git-checkout/branch= \
-  --freebsd-src-build/objdir=/usr/obj \
+  --freebsd-src-build/objdir=${HOME}/f/obj \
   --freebsd-src-build/clean=True \
   --freebsd-src-build/make_targets=tinderbox \
   --freebsd-src-build/make_options='UNIVERSE_LOGDIR=${WORKSPACE} ${buildSrcOpts} ${targetOpts} ${kernconfsOpts}' \
@@ -29,7 +29,7 @@ bricoler freebsd-src-build \
   }
 
   def objdirs = opts.targetTuples.collect { "${it[0]}.${it[1]}" }.join(' ')
-  sh "echo ${objdirs} | xargs -n1 -I% tar --zstd --options zstd:threads=0 -C /usr/obj/usr/src/% -cf obj.%.tar.zst ."
+  sh "echo ${objdirs} | xargs -n1 -I% tar --zstd --options zstd:threads=0 -C ${HOME}/f/obj${HOME}/f/src/% -cf obj.%.tar.zst ."
   def tarballsToCopy = opts.targetTuples.collect { "obj.${it[0]}.${it[1]}.tar.zst" }.join(',')
   ftpPublisher publishers: [[ configName: 'artifact.ci.freebsd.org', transfers: [[sourceFiles: "${tarballsToCopy},_.*", remoteDirectory: "snapshot/${BRANCH_NAME}/${commitHash}"]] ]]
   sh 'rm -f _.*'

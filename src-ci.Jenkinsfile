@@ -10,12 +10,11 @@ pipeline {
       agent { label 'builder' }
       steps {
         script {
-          dir ("/usr/src") {
+          dir ("${HOME}/f/src") {
             def scmVars = checkout poll: false,
               scm: scmGit(branches: [[name: "${BRANCH_NAME}"]],
                 extensions: [cloneOption(noTags: true, reference: '/home/git/src.git', shallow: false)],
-                userRemoteConfigs: [[url: 'https://git.FreeBSD.org/src.git']]
-              )
+                userRemoteConfigs: [[url: 'https://git.FreeBSD.org/src.git']])
             commitHash = scmVars.GIT_COMMIT
           }
           tinderbox commitHash,

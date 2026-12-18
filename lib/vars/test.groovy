@@ -10,7 +10,7 @@ def call(Map opts = [:], String target, String targetArch) {
   def kernelConfig = opts.kernconf ? "--freebsd-src-build/kernel_config='${opts.kernconf}'" : ''
   def installSrcOpts = opts.makeOptions ? "--freebsd-src-build/make_options='${opts.makeOptions.join(' ')}'" : ''
 
-  def objRoot = "/usr/obj/usr/src/${target}.${targetArch}"
+  def objRoot = "${HOME}/f/obj${HOME}/f/src/${target}.${targetArch}"
   def objTarball = "obj.${target}.${targetArch}.tar.zst"
 
   pipeline {
@@ -21,8 +21,11 @@ def call(Map opts = [:], String target, String targetArch) {
     stages {
       stage('test') {
         steps {
-          dir ("/usr/src") {
-            git url: "ssh://siva@jailhost/home/siva/f/${BRANCH_NAME}", branch: "${BRANCH_NAME}", poll: false, changelog: false
+          dir ("${HOME}/f/src") {
+            checkout poll: false,
+              scm: scmGit(branches: [[name: "${BRANCH_NAME}"]],
+                extensions: [cloneOption(noTags: true, reference: '/home/git/src.git', shallow: false)],
+                userRemoteConfigs: [[url: 'https://git.FreeBSD.org/src.git']])
           }
           script {
             sh """
@@ -32,9 +35,9 @@ mkdir -p ${objRoot}
 fetch -o - ${config.artifactServer}/snapshot/${SRC_COMMIT_HASH}/${objTarball} | zstd -d | tar -C ${objRoot} -xf -
 
 bricoler --workdir ${WORKSPACE}/bricoler ${opts.task} \
-  --freebsd-src-git-checkout/url=/usr/src \
+  --freebsd-src-git-checkout/url=${HOME}/f/src \
   --freebsd-src-git-checkout/branch='${SRC_COMMIT_HASH}' \
-  --freebsd-src-build/objdir=/usr/obj \
+  --freebsd-src-build/objdir=${HOME}/f/obj \
   --freebsd-src-build/machine='${target}/${targetArch}' \
   --freebsd-src-build/make_targets='installworld installkernel distribution' \
   --${opts.task}/hypervisor='${opts.hypervisor}' \
