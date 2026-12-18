@@ -29,9 +29,7 @@ pipeline {
         stage('amd64') {
           steps {
             build job: "test-amd64/${BRANCH_NAME}",
-              parameters: [
-                string(name: 'SRC_COMMIT_HASH', value: commitHash)
-              ]
+              parameters: [string(name: 'SRC_COMMIT_HASH', value: commitHash)]
           }
         }
         //stage('aarch64') {

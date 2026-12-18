@@ -31,11 +31,11 @@ def call(Map opts = [:], String target, String targetArch) {
 rm -rf ${HOME}/f/obj${HOME}/f/src/${target}.${targetArch}
 mkdir -p ${HOME}/f/obj${HOME}/f/src/${target}.${targetArch}
 
-fetch -o - ${config.artifactServer}/snapshot/${SRC_COMMIT_HASH}/${objTarball} | zstd -d | tar -C ${HOME}/f/obj${HOME}/f/src/${target}.${targetArch} -xf -
+fetch -o - ${config.artifactServer}/snapshot/${params.SRC_COMMIT_HASH}/${objTarball} | zstd -d | tar -C ${HOME}/f/obj${HOME}/f/src/${target}.${targetArch} -xf -
 
 bricoler --workdir ${WORKSPACE}/bricoler ${opts.task} \
   --freebsd-src-git-checkout/url=${HOME}/f/src \
-  --freebsd-src-git-checkout/branch='${SRC_COMMIT_HASH}' \
+  --freebsd-src-git-checkout/branch='${params.SRC_COMMIT_HASH}' \
   --freebsd-src-build/objdir=${HOME}/f/obj \
   --freebsd-src-build/machine='${target}/${targetArch}' \
   --freebsd-src-build/make_targets='installworld installkernel distribution' \
