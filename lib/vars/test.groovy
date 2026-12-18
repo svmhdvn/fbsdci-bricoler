@@ -10,7 +10,7 @@ def call(Map opts = [:], String target, String targetArch) {
   def kernelConfig = opts.kernconf ? "--freebsd-src-build/kernel_config='${opts.kernconf}'" : ''
   def installSrcOpts = opts.makeOptions ? "--freebsd-src-build/make_options='${opts.makeOptions.join(' ')}'" : ''
 
-  def objRoot = "${HOME}/f/obj${HOME}/f/src/${target}.${targetArch}"
+  def objRoot = "$HOME/f/obj$HOME/f/src/${target}.${targetArch}"
   def objTarball = "obj.${target}.${targetArch}.tar.zst"
 
   pipeline {
