@@ -1,6 +1,7 @@
 def call(Map opts = [:], String target, String targetArch) {
   opts.task = opts.task ?: 'freebsd-regression-test-suite'
-  opts.memory = opts.memory ?: 4096
+  opts.memory = opts.memory ?: 16384
+  opts.ncpus = opts.ncpus ?: 16
   opts.hypervisor = opts.hypervisor ?: 'qemu'
 
   // Only override the following parameters if they were explicitly requested.
@@ -44,6 +45,7 @@ bricoler --workdir ${WORKSPACE}/bricoler ${opts.task} \
   --freebsd-src-build/make_targets='installworld installkernel distribution' \
   --${opts.task}/hypervisor='${opts.hypervisor}' \
   --${opts.task}/memory='${opts.memory}' \
+  --${opts.task}/ncpus='${opts.ncpus}' \
   ${installSrcOpts} ${kernelConfig} ${tests} ${packages}
 
 kyua report-junit -r ${WORKSPACE}/bricoler/${opts.task}/kyua.db > ${WORKSPACE}/kyua.junit.xml
