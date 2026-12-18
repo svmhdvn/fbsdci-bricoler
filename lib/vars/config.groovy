@@ -27,4 +27,4 @@ def dtraceInstallMakeOptions = [
 ]
 
 @groovy.transform.Field
-def artifactServer = "http://ftpartifacts"
+def artifactServer = "https://artifact.ci.freebsd.org"

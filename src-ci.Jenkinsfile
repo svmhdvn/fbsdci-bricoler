@@ -11,14 +11,17 @@ pipeline {
       steps {
         script {
           dir ("/usr/src") {
-            def scmVars = git url: "ssh://siva@jailhost/home/siva/f/${BRANCH_NAME}", branch: "${BRANCH_NAME}", poll: false
+            def scmVars = checkout poll: false,
+              scm: scmGit(branches: [[name: "${BRANCH_NAME}"]],
+                extensions: [cloneOption(noTags: true, reference: '/home/git/src.git', shallow: false)],
+                userRemoteConfigs: [[url: 'https://git.FreeBSD.org/src.git']]
+              )
             commitHash = scmVars.GIT_COMMIT
           }
           tinderbox commitHash,
             targetTuples: targetTuples,
             kernconfs: kernconfs,
-            makeOptions: config.buildMakeOptions,
-            toolchain: 'llvm21' // TODO TMP for improving speed
+            makeOptions: config.buildMakeOptions
         }
       }
     }
