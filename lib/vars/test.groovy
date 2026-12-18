@@ -26,12 +26,15 @@ def call(Map opts = [:], String target, String targetArch) {
                 extensions: [cloneOption(noTags: true, reference: '/home/git/src.git', shallow: false)],
                 userRemoteConfigs: [[url: 'https://git.FreeBSD.org/src.git']])
           }
+          // TODO handle BRANCH_NAME=stable/15 with slash
           script {
             sh """
 rm -rf ${HOME}/f/obj${HOME}/f/src/${target}.${targetArch}
 mkdir -p ${HOME}/f/obj${HOME}/f/src/${target}.${targetArch}
 
-fetch -o - ${config.artifactServer}/snapshot/${params.SRC_COMMIT_HASH}/${objTarball} | zstd -d | tar -C ${HOME}/f/obj${HOME}/f/src/${target}.${targetArch} -xf -
+fetch -o - ${config.artifactServer}/snapshot/${BRANCH_NAME}/${params.SRC_COMMIT_HASH}/${objTarball} | \
+  zstd -d | \
+  tar -C ${HOME}/f/obj${HOME}/f/src/${target}.${targetArch} -xf -
 
 bricoler --workdir ${WORKSPACE}/bricoler ${opts.task} \
   --freebsd-src-git-checkout/url=${HOME}/f/src \
