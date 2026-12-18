@@ -10,7 +10,6 @@ def call(Map opts = [:], String target, String targetArch) {
   def kernelConfig = opts.kernconf ? "--freebsd-src-build/kernel_config='${opts.kernconf}'" : ''
   def installSrcOpts = opts.makeOptions ? "--freebsd-src-build/make_options='${opts.makeOptions.join(' ')}'" : ''
 
-  def objRoot = "$HOME/f/obj$HOME/f/src/${target}.${targetArch}"
   def objTarball = "obj.${target}.${targetArch}.tar.zst"
 
   pipeline {
@@ -29,10 +28,10 @@ def call(Map opts = [:], String target, String targetArch) {
           }
           script {
             sh """
-rm -rf ${objRoot}
-mkdir -p ${objRoot}
+rm -rf ${HOME}/f/obj${HOME}/f/src/${target}.${targetArch}
+mkdir -p ${HOME}/f/obj${HOME}/f/src/${target}.${targetArch}
 
-fetch -o - ${config.artifactServer}/snapshot/${SRC_COMMIT_HASH}/${objTarball} | zstd -d | tar -C ${objRoot} -xf -
+fetch -o - ${config.artifactServer}/snapshot/${SRC_COMMIT_HASH}/${objTarball} | zstd -d | tar -C ${HOME}/f/obj${HOME}/f/src/${target}.${targetArch} -xf -
 
 bricoler --workdir ${WORKSPACE}/bricoler ${opts.task} \
   --freebsd-src-git-checkout/url=${HOME}/f/src \
