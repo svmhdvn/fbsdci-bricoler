@@ -1,7 +1,6 @@
-def commitHash = 'NONEXISTENTCOMMITHASH'
-//def targetTuples = [['amd64', 'amd64'], ['arm64', 'aarch64'], ['riscv', 'riscv64']]
-def targetTuples = [['amd64', 'amd64']]
-def kernconfs = ['GENERIC']
+def commitHash = 'XXX'
+def targetTuples = [['amd64', 'amd64'], ['arm64', 'aarch64'], ['riscv', 'riscv64']]
+def kernconfs = ['GENERIC', 'GENERIC-KASAN', 'GENERIC-KMSAN', 'LINT']
 
 pipeline {
   agent { label 'orchestrator' }
@@ -32,44 +31,34 @@ pipeline {
               parameters: [string(name: 'SRC_COMMIT_HASH', value: commitHash)]
           }
         }
-        //stage('aarch64') {
-        //  steps {
-        //    build job: "test-aarch64/${BRANCH_NAME}",
-        //      parameters: [
-        //        string(name: 'SRC_COMMIT_HASH', value: commitHash)
-        //      ]
-        //  }
-        //}
-        // stage('riscv64') {
-        //   steps {
-        //     build job: "test-riscv64/${BRANCH_NAME}",
-        //       parameters: [
-        //         string(name: 'SRC_COMMIT_HASH', value: commitHash)
-        //       ]
-        //   }
-        // }
-        // stage('dtrace amd64') {
-        //   steps {
-        //     build job: "dtrace-test-amd64/${BRANCH_NAME}",
-        //       parameters: [
-        //         string(name: 'SRC_COMMIT_HASH', value: commitHash)
-        //       ]
-        //   }
-        // }
+        stage('aarch64') {
+          steps {
+            build job: "test-aarch64/${BRANCH_NAME}",
+              parameters: [string(name: 'SRC_COMMIT_HASH', value: commitHash)]
+          }
+        }
+        stage('riscv64') {
+          steps {
+            build job: "test-riscv64/${BRANCH_NAME}",
+              parameters: [string(name: 'SRC_COMMIT_HASH', value: commitHash)]
+          }
+        }
+        stage('dtrace amd64') {
+          steps {
+            build job: "dtrace-test-amd64/${BRANCH_NAME}",
+              parameters: [string(name: 'SRC_COMMIT_HASH', value: commitHash)]
+          }
+        }
         // stage('dtrace aarch64') {
         //   steps {
         //     build job: "dtrace-test-aarch64/${BRANCH_NAME}",
-        //       parameters: [
-        //         string(name: 'SRC_COMMIT_HASH', value: commitHash)
-        //       ]
+        //       parameters: [string(name: 'SRC_COMMIT_HASH', value: commitHash)]
         //   }
         // }
         // stage('dtrace riscv64') {
         //   steps {
         //     build job: "dtrace-test-riscv64/${BRANCH_NAME}",
-        //       parameters: [
-        //         string(name: 'SRC_COMMIT_HASH', value: commitHash)
-        //       ]
+        //       parameters: [string(name: 'SRC_COMMIT_HASH', value: commitHash)]
         //   }
         // }
       }
