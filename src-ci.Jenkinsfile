@@ -5,7 +5,7 @@ def kernconfs = ['GENERIC', 'GENERIC-KASAN', 'GENERIC-KMSAN', 'LINT']
 pipeline {
   agent { label 'orchestrator' }
   stages {
-    stage('build') {
+    stage('checkout') {
       agent { label 'builder' }
       steps {
         script {
@@ -16,51 +16,55 @@ pipeline {
                 userRemoteConfigs: [[url: 'https://git.FreeBSD.org/src.git']])
             commitHash = scmVars.GIT_COMMIT
           }
-          tinderbox commitHash,
-            targetTuples: targetTuples,
-            kernconfs: kernconfs,
-            makeOptions: config.buildMakeOptions
         }
       }
     }
-    stage('test') {
-      parallel {
-        stage('amd64') {
-          steps {
-            build job: "test-amd64/${BRANCH_NAME}",
-              parameters: [string(name: 'SRC_COMMIT_HASH', value: commitHash)]
+    stage('build all') {
+      matrix {
+        axes {
+          axis {
+            name 'TOOLCHAIN'
+            values 'llvm', 'freebsd-gcc15', 'freebsd-gcc16'
           }
         }
-        stage('aarch64') {
-          steps {
-            build job: "test-aarch64/${BRANCH_NAME}",
-              parameters: [string(name: 'SRC_COMMIT_HASH', value: commitHash)]
+        stages {
+          stage('build') {
+            agent { label 'builder' }
+            steps {
+              script {
+                tinderbox commitHash,
+                  targetTuples: targetTuples,
+                  kernconfs: kernconfs,
+                  makeOptions: config.buildMakeOptions
+              }
+            }
           }
         }
-        stage('riscv64') {
-          steps {
-            build job: "test-riscv64/${BRANCH_NAME}",
-              parameters: [string(name: 'SRC_COMMIT_HASH', value: commitHash)]
+      }
+    }
+    stage('test all') {
+      matrix {
+        axes {
+          axis {
+            name 'TOOLCHAIN'
+            values 'llvm', 'freebsd-gcc15', 'freebsd-gcc16'
+          }
+          axis {
+            name 'TARGET_ARCH'
+            values 'amd64', 'aarch64', 'riscv64'
           }
         }
-        stage('dtrace amd64') {
-          steps {
-            build job: "dtrace-test-amd64/${BRANCH_NAME}",
-              parameters: [string(name: 'SRC_COMMIT_HASH', value: commitHash)]
+        stages {
+          stage('test') {
+            steps {
+              build job: "test-${TARGET_ARCH}/${BRANCH_NAME}",
+                parameters: [
+                  string(name: 'SRC_COMMIT_HASH', value: commitHash),
+                  string(name: 'TOOLCHAIN', value: env.TOOLCHAIN),
+                ]
+            }
           }
         }
-        // stage('dtrace aarch64') {
-        //   steps {
-        //     build job: "dtrace-test-aarch64/${BRANCH_NAME}",
-        //       parameters: [string(name: 'SRC_COMMIT_HASH', value: commitHash)]
-        //   }
-        // }
-        // stage('dtrace riscv64') {
-        //   steps {
-        //     build job: "dtrace-test-riscv64/${BRANCH_NAME}",
-        //       parameters: [string(name: 'SRC_COMMIT_HASH', value: commitHash)]
-        //   }
-        // }
       }
     }
   }

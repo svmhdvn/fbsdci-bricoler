@@ -17,6 +17,7 @@ def call(Map opts = [:], String target, String targetArch) {
     agent { label "${opts.hypervisor}" }
     parameters {
       string(name: 'SRC_COMMIT_HASH', defaultValue: 'XXX')
+      string(name: 'TOOLCHAIN', defaultValue: 'in-tree')
     }
     stages {
       stage('test') {
