@@ -17,13 +17,12 @@ def call(Map opts = [:], String target, String targetArch) {
     agent { label "${opts.hypervisor}" }
     parameters {
       string(name: 'SRC_COMMIT_HASH', defaultValue: 'XXX')
-      string(name: 'TOOLCHAIN', defaultValue: 'in-tree')
     }
     stages {
       stage('test') {
         steps {
           dir ("${HOME}/f/src") {
-            checkout poll: false,
+            checkout poll: false, changelog: false,
               scm: scmGit(branches: [[name: "${BRANCH_NAME}"]],
                 extensions: [cloneOption(noTags: true, reference: '/home/git/src.git', shallow: false)],
                 userRemoteConfigs: [[url: 'https://git.FreeBSD.org/src.git']])

@@ -1,11 +1,9 @@
 def commitHash = 'XXX'
-def targetTuples = [['amd64', 'amd64'], ['arm64', 'aarch64'], ['riscv', 'riscv64']]
-def kernconfs = ['GENERIC', 'GENERIC-KASAN', 'GENERIC-KMSAN', 'LINT']
 
 pipeline {
   agent { label 'orchestrator' }
   stages {
-    stage('checkout') {
+    stage('build VM images') {
       agent { label 'builder' }
       steps {
         script {
@@ -16,39 +14,17 @@ pipeline {
                 userRemoteConfigs: [[url: 'https://git.FreeBSD.org/src.git']])
             commitHash = scmVars.GIT_COMMIT
           }
+          tinderbox commitHash,
+            targetTuples: [['amd64', 'amd64'], ['arm64', 'aarch64'], ['riscv', 'riscv64']],
+            kernconfs: ['GENERIC', 'GENERIC-KASAN', 'GENERIC-KMSAN'],
+            makeOptions: config.buildMakeOptions,
+            uploadArtifacts: true
         }
       }
     }
-    stage('build all') {
+    stage('test all targets') {
       matrix {
         axes {
-          axis {
-            name 'TOOLCHAIN'
-            values 'llvm', 'freebsd-gcc15', 'freebsd-gcc16'
-          }
-        }
-        stages {
-          stage('build') {
-            agent { label 'builder' }
-            steps {
-              script {
-                tinderbox commitHash,
-                  targetTuples: targetTuples,
-                  kernconfs: kernconfs,
-                  makeOptions: config.buildMakeOptions
-              }
-            }
-          }
-        }
-      }
-    }
-    stage('test all') {
-      matrix {
-        axes {
-          axis {
-            name 'TOOLCHAIN'
-            values 'llvm', 'freebsd-gcc15', 'freebsd-gcc16'
-          }
           axis {
             name 'TARGET_ARCH'
             values 'amd64', 'aarch64', 'riscv64'
@@ -60,7 +36,6 @@ pipeline {
               build job: "test-${TARGET_ARCH}/${BRANCH_NAME}",
                 parameters: [
                   string(name: 'SRC_COMMIT_HASH', value: commitHash),
-                  string(name: 'TOOLCHAIN', value: env.TOOLCHAIN),
                 ]
             }
           }
