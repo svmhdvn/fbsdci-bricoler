@@ -23,7 +23,7 @@ pipeline {
           }
         }
         stages {
-          stage("build with ${TOOLCHAIN}") {
+          stage('buildworld + buildkernel LINT') {
             steps {
               script {
                 tinderbox commitHash,
