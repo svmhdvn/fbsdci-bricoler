@@ -10,7 +10,7 @@ pipeline {
           dir ("${HOME}/f/src") {
             // Checkout once to pin all matrix builds to the same commitHash.
             // Show all new commits since the last build in the changelog.
-            def scmVars = checkout poll: false, changelog: true
+            def scmVars = checkout poll: false, changelog: true,
               scm: scmGit(branches: [[name: "${BRANCH_NAME}"]],
                 extensions: [cloneOption(noTags: true, reference: '/home/git/src.git', shallow: false)],
                 userRemoteConfigs: [[url: 'https://git.FreeBSD.org/src.git']])
@@ -36,7 +36,7 @@ pipeline {
                   // Checkout again on the real builder node to
                   // ensure that the local tree contains the commitHash.
                   // Ignore the changelog this time.
-                  checkout poll: false, changelog: false
+                  checkout poll: false, changelog: false,
                     scm: scmGit(branches: [[name: "${BRANCH_NAME}"]],
                       extensions: [cloneOption(noTags: true, reference: '/home/git/src.git', shallow: false)],
                       userRemoteConfigs: [[url: 'https://git.FreeBSD.org/src.git']])
