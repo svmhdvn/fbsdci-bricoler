@@ -1,5 +1,5 @@
 pipeline {
-  agent { label 'builder' }
+  agent { label 'orchestrator' }
   stages {
     stage('checkout') {
       steps {
@@ -24,6 +24,7 @@ pipeline {
         }
         stages {
           stage('buildworld + buildkernel LINT') {
+          agent { label 'builder' }
             steps {
               script {
                 tinderbox commitHash,
