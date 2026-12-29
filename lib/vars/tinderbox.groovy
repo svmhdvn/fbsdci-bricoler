@@ -5,15 +5,18 @@ def call(Map opts = [:], String commitHash) {
   def kernconfsOpts = opts.kernconfs ?
     opts.kernconfs.collect { "KERNCONFS+=${it}" }.join(' ') :
     ''
-  def toolchainOpts = (opts.toolchain && opts.toolchain != 'llvm') ?
-    "--freebsd-src-build/toolchain=${opts.toolchain}" :
-    ''
 
+  def toolchain = opts.toolchain ?: 'llvm'
+  def toolchainOpts = ''
   def buildSrcOpts = opts.makeOptions ? opts.makeOptions.join(' ') : ''
+  if (toolchain != 'llvm') {
+    toolchainOpts = "--freebsd-src-build/toolchain=${toolchain}"
+    buildSrcOpts += '-DWITHOUT_CROSS_COMPILER -DWITHOUT_TOOLCHAIN'
+  }
 
   def srcdir = "${HOME}/f/src"
-  def objdir = "${HOME}/f/obj/${opts.toolchain}"
-  def logdir = "universe_logdir.${opts.toolchain}"
+  def objdir = "${HOME}/f/obj/${toolchain}"
+  def logdir = "universe_logdir.${toolchain}"
 
   sh """
 rm -rf ${logdir}*

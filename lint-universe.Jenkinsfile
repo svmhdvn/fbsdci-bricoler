@@ -42,6 +42,7 @@ pipeline {
                       userRemoteConfigs: [[url: 'https://git.FreeBSD.org/src.git']])
                 }
                 tinderbox commitHash,
+                  toolchain: "${TOOLCHAIN}",
                   makeOptions: config.buildMakeOptions + ['-DMAKE_ALL_KERNELS']
               }
             }
