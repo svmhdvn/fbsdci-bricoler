@@ -43,7 +43,7 @@ pipeline {
                 }
                 tinderbox commitHash,
                   toolchain: "${TOOLCHAIN}",
-                  makeOptions: config.buildMakeOptions + ['-DMAKE_ALL_KERNELS']
+                  makeOptions: config.buildMakeOptions // + ['-DMAKE_ALL_KERNELS']
               }
             }
           }
