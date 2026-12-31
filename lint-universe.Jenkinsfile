@@ -3,7 +3,7 @@ def commitHash = 'XXX'
 pipeline {
   agent { label 'orchestrator' }
   stages {
-    stage('checkout') {
+    stage('lint (LLVM)') {
       agent { label 'builder' }
       steps {
         script {
@@ -16,15 +16,30 @@ pipeline {
                 userRemoteConfigs: [[url: 'https://git.FreeBSD.org/src.git']])
             commitHash = scmVars.GIT_COMMIT
           }
+          tinderbox commitHash,
+            makeOptions: config.commonMakeOptions, // + ['-DMAKE_ALL_KERNELS']
+            // Supported platforms: https://www.freebsd.org/platforms
+            targetTuples: [
+              ['amd64', 'amd64'],
+              ['arm', 'armv7'],
+              ['arm64', 'aarch64'],
+              ['powerpc', 'powerpc64'],
+              ['powerpc', 'powerpc64le'],
+              ['riscv', 'riscv64'],
+            ]
         }
       }
     }
-    stage('lint universe') {
+    stage('lint (GCC)') {
       matrix {
         axes {
           axis {
-            name 'TOOLCHAIN'
-            values 'llvm', 'amd64-gcc15'// TODO , 'amd64-gcc16'
+            name 'GCC_VERSION'
+            values 'gcc15' // TODO , 'gcc16'
+          }
+          axis {
+            name 'TARGET_TUPLE'
+            values 'amd64/amd64', 'arm/armv7', 'arm64/aarch64', 'powerpc/powerpc64', 'powerpc/powerpc64le', 'riscv/riscv64'
           }
         }
         stages {
@@ -41,9 +56,11 @@ pipeline {
                       extensions: [cloneOption(noTags: true, reference: '/home/git/src.git', shallow: false)],
                       userRemoteConfigs: [[url: 'https://git.FreeBSD.org/src.git']])
                 }
+                def targetTuple = "${TARGET_TUPLE}".split('/')
                 tinderbox commitHash,
-                  toolchain: "${TOOLCHAIN}",
-                  makeOptions: config.commonMakeOptions // + ['-DMAKE_ALL_KERNELS']
+                  toolchain: "${targetTuple[1]}-${GCC_VERSION}",
+                  makeOptions: config.commonMakeOptions, // + ['-DMAKE_ALL_KERNELS']
+                  targetTuples: [targetTuple]
               }
             }
           }
