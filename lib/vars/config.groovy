@@ -1,8 +1,12 @@
-// Always build WITH dtrace tests...
 @groovy.transform.Field
-def buildMakeOptions = [
+def commonMakeOptions = [
   '-DWITH_CCACHE_BUILD',
   '-DWITH_CLEAN',
+]
+
+// Always build WITH dtrace tests...
+@groovy.transform.Field
+def buildMakeOptions = commonMakeOptions + [
   '-DWITH_DTRACE_TESTS',
   '-DWITHOUT_LIB32',
   '-DWITHOUT_ZFS_TESTS',
