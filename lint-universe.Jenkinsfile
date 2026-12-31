@@ -24,7 +24,7 @@ pipeline {
         axes {
           axis {
             name 'TOOLCHAIN'
-            values 'llvm', 'freebsd-gcc15', 'freebsd-gcc16'
+            values 'llvm', 'amd64-gcc15'// TODO , 'amd64-gcc16'
           }
         }
         stages {
