@@ -1,11 +1,11 @@
 def call(Map opts = [:], String commitHash) {
-  def buildSrcOpts = ''
-  buildSrcOpts += opts.makeOptions ? opts.makeOptions.unique(false).join(' ') : ''
-  buildSrcOpts += opts.kernconfs ? opts.kernconfs.unique(false).collect { "KERNCONFS+=${it}" }.join(' ') : ''
+  def buildOptsList = []
+  buildOptsList += opts.makeOptions ? opts.makeOptions : []
+  buildOptsList += opts.kernconfs ? opts.kernconfs.collect { "KERNCONFS+=${it}" } : []
 
   if (opts.targetTuples) {
-    buildSrcOpts += opts.targetTuples.transpose()[0].unique(false).collect { "TARGETS+=${it[0]}" }.join(' ')
-    buildSrcOpts += opts.targetTuples.unique(false).collect { "TARGET_ARCHES_${it[0]}+=${it[1]}" }.join(' ')
+    buildOptsList += opts.targetTuples.transpose()[0].collect { "TARGETS+=${it}" }
+    buildOptsList += opts.targetTuples.collect { "TARGET_ARCHES_${it[0]}+=${it[1]}" }
   }
 
   def toolchain = opts.toolchain
@@ -13,12 +13,12 @@ def call(Map opts = [:], String commitHash) {
   switch (toolchain) {
     case ~/llvm[0-9]+/:
       toolchainOpts = "--freebsd-src-build/toolchain=${toolchain}"
-      buildSrcOpts += '-DWITHOUT_CROSS_COMPILER -DWITHOUT_TOOLCHAIN'
+      buildOptsList += ['-DWITHOUT_CROSS_COMPILER', '-DWITHOUT_TOOLCHAIN']
     case ~/gcc[0-9]+/:
       // Each FLAVOR of a devel/freebsd-gcc* origin port can only cross build one TARGET_ARCH.
       assert opts.targetTuples.length() == 1
       toolchainOpts = "--freebsd-src-build/toolchain=${opts.targetTuples[0][1]}-${toolchain}"
-      buildSrcOpts += '-DWITHOUT_CROSS_COMPILER -DWITHOUT_TOOLCHAIN'
+      buildOptsList += ['-DWITHOUT_CROSS_COMPILER', '-DWITHOUT_TOOLCHAIN']
     default:
       toolchain = 'llvm'
   }
@@ -35,7 +35,7 @@ bricoler freebsd-src-build \
   --freebsd-src-build/objdir=${objdir} \
   --freebsd-src-build/clean=True \
   --freebsd-src-build/make_targets=tinderbox \
-  --freebsd-src-build/make_options='UNIVERSE_LOGDIR=${WORKSPACE}/${logdir} ${buildSrcOpts}' \
+  --freebsd-src-build/make_options='UNIVERSE_LOGDIR=${WORKSPACE}/${logdir} ${buildOptsList.join(" ")}' \
   ${toolchainOpts} || true
 tar --zstd -cf ${logdir}.tar.zst ${logdir}
 """
