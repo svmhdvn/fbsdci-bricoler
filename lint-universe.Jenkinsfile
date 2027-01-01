@@ -34,7 +34,7 @@ pipeline {
       matrix {
         axes {
           axis {
-            name 'GCC_VERSION'
+            name 'TOOLCHAIN'
             values 'gcc15' // TODO , 'gcc16'
           }
           axis {
@@ -58,7 +58,7 @@ pipeline {
                 }
                 def targetTuple = "${TARGET_TUPLE}".split('/')
                 tinderbox commitHash,
-                  toolchain: "${targetTuple[1]}-${GCC_VERSION}",
+                  toolchain: "${TOOLCHAIN}",
                   makeOptions: config.commonMakeOptions, // + ['-DMAKE_ALL_KERNELS']
                   targetTuples: [targetTuple]
               }
