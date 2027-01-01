@@ -35,7 +35,7 @@ bricoler freebsd-src-build \
   --freebsd-src-build/objdir=${objdir} \
   --freebsd-src-build/clean=True \
   --freebsd-src-build/make_targets=tinderbox \
-  --freebsd-src-build/make_options='UNIVERSE_LOGDIR=${WORKSPACE}/${logdir} ${buildOptsList.join(" ")}' \
+  --freebsd-src-build/make_options='UNIVERSE_LOGDIR=${WORKSPACE}/${logdir} ${buildOptsList.unique(false).join(" ")}' \
   ${toolchainOpts} || true
 tar --zstd -cf ${logdir}.tar.zst ${logdir}
 """
